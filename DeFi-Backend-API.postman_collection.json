@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "DeFi Backend API - Uniswap V3",
+    "description": "Complete API collection for testing Uniswap V3 liquidity position management on Sepolia testnet",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "blockchain",
+      "value": "sepolia",
+      "type": "string"
+    },
+    {
+      "key": "walletAddress",
+      "value": "YOUR_WALLET_ADDRESS",
+      "type": "string"
+    },
+    {
+      "key": "privateKey",
+      "value": "YOUR_PRIVATE_KEY",
+      "type": "string"
+    },
+    {
+      "key": "usdcAddress",
+      "value": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+      "type": "string"
+    },
+    {
+      "key": "wethAddress",
+      "value": "0xfFf9976782d46CC05630D1f6eBAb18b2324d6B14",
+      "type": "string"
+    },
+    {
+      "key": "linkAddress",
+      "value": "0x779877A7B0D9E8603169DdbD7836e478b4624789",
+      "type": "string"
+    },
+    {
+      "key": "daiAddress",
+      "value": "0x68194a729C2450ad26072b3D33ADaCbcef39D574",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": ["{{baseUrl}}"],
+          "path": [""]
+        },
+        "description": "Simple health check to verify the server is running"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Token Balances",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/balance/tokens?blockchain={{blockchain}}&walletAddress={{walletAddress}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "balance", "tokens"],
+          "query": [
+            {
+              "key": "blockchain",
+              "value": "{{blockchain}}",
+              "description": "Network: mainnet or sepolia"
+            },
+            {
+              "key": "walletAddress",
+              "value": "{{walletAddress}}",
+              "description": "Ethereum wallet address"
+            }
+          ]
+        },
+        "description": "Fetch ERC-20 token balances (WETH, USDC, DAI, LINK) for a wallet"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Uniswap NFT Positions (List)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/uniswap/nfts/{{blockchain}}/{{walletAddress}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "uniswap", "nfts", "{{blockchain}}", "{{walletAddress}}"]
+        },
+        "description": "List all Uniswap V3 NFT position IDs with basic info (token pair, fee tier, tick range)"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Uniswap Positions (Detailed)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/uniswap/positions/{{blockchain}}/{{walletAddress}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "uniswap", "positions", "{{blockchain}}", "{{walletAddress}}"]
+        },
+        "description": "Get detailed position info including liquidity amounts and fees owed"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Pool Info (Helper)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/uniswap/pool-info?blockchain={{blockchain}}&token0={{linkAddress}}&token1={{wethAddress}}&feeTier=10000",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "uniswap", "pool-info"],
+          "query": [
+            {
+              "key": "blockchain",
+              "value": "{{blockchain}}"
+            },
+            {
+              "key": "token0",
+              "value": "{{linkAddress}}",
+              "description": "First token address"
+            },
+            {
+              "key": "token1",
+              "value": "{{wethAddress}}",
+              "description": "Second token address"
+            },
+            {
+              "key": "feeTier",
+              "value": "10000",
+              "description": "Fee tier: 500 (0.05%), 3000 (0.3%), or 10000 (1%)"
+            }
+          ]
+        },
+        "description": "Helper endpoint to check current pool price and tick before creating a position"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Position (LINK/WETH)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"blockchain\": \"{{blockchain}}\",\n  \"walletAddress\": \"{{walletAddress}}\",\n  \"privateKey\": \"{{privateKey}}\",\n  \"token0\": \"{{linkAddress}}\",\n  \"token1\": \"{{wethAddress}}\",\n  \"feeTier\": 10000,\n  \"minPrice\": 0.0001,\n  \"maxPrice\": 1.0,\n  \"amountToken0\": \"1.0\",\n  \"amountToken1\": \"0.005\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v1/uniswap/positions",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "uniswap", "positions"]
+        },
+        "description": "Create a new Uniswap V3 liquidity position with LINK/WETH pair. Make sure you have enough balance!"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Position (USDC/WETH - Small)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"blockchain\": \"{{blockchain}}\",\n  \"walletAddress\": \"{{walletAddress}}\",\n  \"privateKey\": \"{{privateKey}}\",\n  \"token0\": \"{{usdcAddress}}\",\n  \"token1\": \"{{wethAddress}}\",\n  \"feeTier\": 10000,\n  \"minPrice\": 50000000.0,\n  \"maxPrice\": 100000000.0,\n  \"amountToken0\": \"0.000001\",\n  \"amountToken1\": \"0.01\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/v1/uniswap/positions",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "uniswap", "positions"]
+        },
+        "description": "Create position with USDC/WETH (uses minimal USDC amount available in test wallet)"
+      },
+      "response": []
+    },
+    {
+      "name": "Close Position",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/v1/uniswap/positions/213813?blockchain={{blockchain}}&walletAddress={{walletAddress}}&privateKey={{privateKey}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "uniswap", "positions", "213813"],
+          "query": [
+            {
+              "key": "blockchain",
+              "value": "{{blockchain}}"
+            },
+            {
+              "key": "walletAddress",
+              "value": "{{walletAddress}}"
+            },
+            {
+              "key": "privateKey",
+              "value": "{{privateKey}}"
+            }
+          ]
+        },
+        "description": "Close a position by NFT ID. Decreases liquidity to zero and collects all tokens + fees. Replace 213813 with your actual NFT ID."
+      },
+      "response": []
+    }
+  ]
+}
